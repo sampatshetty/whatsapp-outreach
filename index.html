@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WA Outreach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0d0f12;
+    --surface:   #13161b;
+    --border:    #22272f;
+    --text:      #c8cdd6;
+    --muted:     #4a5260;
+    --accent:    #25d366;   /* WA green */
+    --accent2:   #128c7e;
+    --warn:      #f0b429;
+    --danger:    #e05252;
+    --info:      #4fa3e0;
+    --mono:      'IBM Plex Mono', monospace;
+    --sans:      'IBM Plex Sans', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── Top bar ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 28px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky; top: 0; z-index: 10;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 13px; color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+  .logo svg { width: 22px; height: 22px; }
+  .status-pill {
+    display: flex; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 11px;
+    padding: 5px 12px; border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    transition: all .3s;
+  }
+  .status-pill .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--muted);
+    transition: background .3s;
+  }
+  .status-pill.connected { color: var(--accent); border-color: #1a4a30; }
+  .status-pill.connected .dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+  .status-pill.scanning { color: var(--warn); border-color: #4a3a10; }
+  .status-pill.scanning .dot { background: var(--warn); }
+
+  /* ── Layout ── */
+  .grid {
+    display: grid;
+    grid-template-columns: 340px 1fr;
+    gap: 1px;
+    background: var(--border);
+    min-height: calc(100vh - 53px);
+  }
+  .panel { background: var(--bg); padding: 24px; }
+  .panel-title {
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 20px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ── Controls ── */
+  .section { margin-bottom: 28px; }
+  label {
+    display: block;
+    font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em;
+    color: var(--muted); text-transform: uppercase;
+    margin-bottom: 7px;
+  }
+  textarea, input[type="number"], input[type="text"] {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: var(--mono); font-size: 12px;
+    padding: 10px 12px;
+    resize: vertical;
+    outline: none;
+    transition: border-color .2s;
+  }
+  textarea:focus, input:focus { border-color: var(--accent2); }
+  textarea { min-height: 90px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* ── Buttons ── */
+  .btn {
+    width: 100%;
+    padding: 11px 18px;
+    border: none; border-radius: 4px;
+    font-family: var(--mono); font-size: 12px;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all .2s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-ghost {
+    background: transparent; border: 1px solid var(--border); color: var(--muted);
+  }
+  .btn-ghost:hover { border-color: var(--text); color: var(--text); }
+  .btn-wa {
+    background: #1a4a30; color: var(--accent); border: 1px solid #1e5c3a;
+  }
+  .btn-wa:hover { background: #1e5c3a; }
+  .btn-run {
+    background: var(--accent); color: #000;
+    font-weight: 600;
+  }
+  .btn-run:hover { background: #1db855; }
+  .btn-run:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-stop {
+    background: #3a1515; color: var(--danger); border: 1px solid #5c1e1e;
+  }
+  .btn-stop:hover { background: #4a1a1a; }
+  .btn-save {
+    background: #1a2a3a; color: var(--info); border: 1px solid #1e3550;
+    font-size: 11px;
+  }
+  .btn-save:hover { background: #1e3050; }
+
+  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+
+  /* ── Contact preview ── */
+  .contact-meta {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 12px;
+    font-family: var(--mono); font-size: 11px; color: var(--muted);
+  }
+  .contact-meta span { color: var(--accent); font-size: 18px; font-weight: 600; display: block; margin-bottom: 2px; }
+
+  /* ── QR overlay ── */
+  #qr-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,.85);
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 20px;
+  }
+  #qr-overlay.visible { display: flex; }
+  #qr-box {
+    background: #fff;
+    padding: 20px; border-radius: 8px;
+  }
+  #qr-box img { display: block; width: 240px; height: 240px; }
+  .qr-hint {
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+    text-align: center;
+  }
+  #qr-dismiss {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); padding: 8px 20px;
+    border-radius: 4px; cursor: pointer;
+    font-family: var(--mono); font-size: 11px;
+  }
+
+  /* ── Log panel ── */
+  .log-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .log-header .panel-title { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  #log-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    height: calc(100vh - 180px);
+    overflow-y: auto;
+    padding: 12px;
+    font-family: var(--mono); font-size: 11.5px;
+    scroll-behavior: smooth;
+  }
+  #log-container::-webkit-scrollbar { width: 4px; }
+  #log-container::-webkit-scrollbar-track { background: transparent; }
+  #log-container::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .log-entry {
+    display: grid;
+    grid-template-columns: 80px 52px 1fr;
+    gap: 10px;
+    padding: 5px 0;
+    border-bottom: 1px solid #1a1e24;
+    animation: fadeIn .2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; } }
+
+  .log-time  { color: var(--muted); white-space: nowrap; }
+  .log-type  { text-align: center; border-radius: 2px; padding: 1px 4px; font-size: 10px; }
+  .log-type.success { background: #0d2e1a; color: var(--accent); }
+  .log-type.error   { background: #2e0d0d; color: var(--danger); }
+  .log-type.warn    { background: #2e210d; color: var(--warn); }
+  .log-type.info    { background: #0d1e2e; color: var(--info); }
+  .log-type.qr      { background: #2a1e0d; color: var(--warn); }
+  .log-msg  { color: var(--text); word-break: break-word; }
+  .log-msg .preview { color: var(--muted); font-size: 10.5px; display: block; margin-top: 2px; font-style: italic; }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    display: flex; gap: 24px;
+    margin-bottom: 16px;
+  }
+  .stat {
+    display: flex; flex-direction: column;
+    font-family: var(--mono);
+  }
+  .stat .val { font-size: 22px; color: var(--accent); line-height: 1; }
+  .stat .lbl { font-size: 9px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* ── Progress bar ── */
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px; height: 4px; overflow: hidden;
+    margin-bottom: 16px;
+  }
+  #progress-bar {
+    height: 100%; width: 0;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    transition: width .4s ease;
+  }
+
+  .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+  .saved-toast {
+    font-family: var(--mono); font-size: 10px; color: var(--accent);
+    opacity: 0; transition: opacity .3s;
+    text-align: right; margin-top: 4px; height: 14px;
+  }
+  .saved-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- QR overlay -->
+<div id="qr-overlay">
+  <div id="qr-box"><img id="qr-img" src="" alt="QR Code" /></div>
+  <p class="qr-hint">Open WhatsApp → Linked Devices → Link a Device</p>
+  <button id="qr-dismiss">Dismiss</button>
+</div>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M16 2C8.268 2 2 8.268 2 16c0 2.414.632 4.68 1.74 6.646L2 30l7.558-1.72A13.94 13.94 0 0016 30c7.732 0 14-6.268 14-14S23.732 2 16 2z" fill="#25d36622"/>
+      <path d="M21.5 18.5c-.3-.15-1.77-.873-2.044-.972-.273-.1-.472-.15-.67.15-.2.3-.771.972-.944 1.17-.174.2-.347.224-.645.075-.3-.15-1.263-.465-2.405-1.485-.888-.794-1.487-1.774-1.661-2.074-.173-.3-.018-.461.13-.61.134-.134.3-.347.448-.52.15-.174.2-.3.3-.499.1-.2.05-.374-.025-.524-.075-.15-.67-1.61-.918-2.205-.242-.578-.487-.5-.67-.51-.173-.007-.373-.01-.572-.01-.2 0-.524.075-.798.374-.273.3-1.044 1.02-1.044 2.486s1.069 2.883 1.218 3.083c.15.2 2.104 3.21 5.096 4.501.713.307 1.268.491 1.702.629.715.228 1.366.195 1.88.118.573-.085 1.77-.724 2.02-1.422.248-.698.248-1.296.173-1.421-.074-.125-.274-.2-.572-.35z" fill="#25d366"/>
+    </svg>
+    WA / OUTREACH
+  </div>
+  <div class="status-pill" id="wa-status-pill">
+    <span class="dot"></span>
+    <span id="wa-status-text">Not connected</span>
+  </div>
+</header>
+
+<!-- Main grid -->
+<div class="grid">
+
+  <!-- Left: Controls -->
+  <div class="panel">
+    <div class="panel-title">Configuration</div>
+
+    <!-- Connect WA -->
+    <div class="section">
+      <button class="btn btn-wa" id="btn-connect" onclick="connectWA()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+        Connect WhatsApp
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Template -->
+    <div class="section">
+      <label>Message Hint / Context</label>
+      <textarea id="hint" placeholder="e.g. Following up on our BD conversation from Singapore last week. Mention exploring a partnership on their fintech vertical."></textarea>
+
+      <div class="row2" style="margin-top:12px;">
+        <div>
+          <label>Delay (seconds)</label>
+          <input type="number" id="delay" value="12" min="5" max="120" />
+        </div>
+        <div>
+          <label>Jitter (± sec)</label>
+          <input type="number" id="jitter" value="5" min="0" max="30" />
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label>Max contacts per run</label>
+        <input type="number" id="limit" value="50" min="1" max="500" />
+      </div>
+
+      <button class="btn btn-save" style="margin-top:10px;" onclick="saveTemplate()">Save settings</button>
+      <div class="saved-toast" id="saved-toast">✓ Saved</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Contacts preview -->
+    <div class="section">
+      <label>Excel file · contacts.xlsx</label>
+      <div class="contact-meta" id="contact-meta">
+        <span id="contact-count">—</span>
+        contacts loaded · <span id="contact-sample">place contacts.xlsx in the project folder</span>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:8px;font-size:11px;" onclick="previewContacts()">↻ Reload contacts</button>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Run / Stop -->
+    <div class="btn-row">
+      <button class="btn btn-run" id="btn-run" onclick="startRun()" disabled>▶ Run</button>
+      <button class="btn btn-stop" id="btn-stop" onclick="stopRun()" style="display:none;">■ Stop</button>
+    </div>
+  </div>
+
+  <!-- Right: Live log -->
+  <div class="panel">
+    <div class="log-header">
+      <div class="panel-title">Live Log</div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <label style="margin:0;cursor:pointer;">
+          <input type="checkbox" id="autoscroll" checked style="accent-color:var(--accent);" />
+          <span style="font-family:var(--mono);font-size:10px;color:var(--muted);margin-left:4px;">auto-scroll</span>
+        </label>
+        <a href="/api/logs/download" class="btn btn-ghost" style="width:auto;padding:5px 12px;font-size:10px;text-decoration:none;">↓ Export</a>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+      <div class="stat"><span class="val" id="stat-sent">0</span><span class="lbl">Sent</span></div>
+      <div class="stat"><span class="val" id="stat-failed" style="color:var(--danger)">0</span><span class="lbl">Failed</span></div>
+      <div class="stat"><span class="val" id="stat-total" style="color:var(--muted)">—</span><span class="lbl">Total</span></div>
+      <div class="stat"><span class="val" id="stat-eta" style="color:var(--warn)">—</span><span class="lbl">ETA (min)</span></div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap"><div id="progress-bar"></div></div>
+
+    <!-- Log entries -->
+    <div id="log-container"></div>
+  </div>
+
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let waReady    = false;
+let runActive  = false;
+let totalCount = 0;
+let sentCount  = 0;
+let failCount  = 0;
+let templateDelay = 12;
+
+// ── SSE connection ─────────────────────────────────────────────────────────────
+const sse = new EventSource('/api/logs/stream');
+
+sse.addEventListener('init', e => {
+  const d = JSON.parse(e.data);
+  waReady   = d.waReady;
+  runActive = d.runActive;
+  if (d.qr) showQR(d.qr);
+  if (d.logs) d.logs.forEach(appendLog);
+  updateStatusUI();
+  updateRunButtons();
+});
+
+sse.addEventListener('qr', e => {
+  const d = JSON.parse(e.data);
+  showQR(d.qr);
+  setStatusPill('scanning', 'Scan QR code…');
+});
+
+sse.addEventListener('status', e => {
+  const d = JSON.parse(e.data);
+  if (d.waReady !== undefined)  { waReady   = d.waReady; }
+  if (d.runActive !== undefined){ runActive = d.runActive; }
+  if (d.total !== undefined)    { totalCount = d.total; updateStats(); }
+  if (d.disconnected)           { setStatusPill('', 'Disconnected'); }
+  if (waReady)                  { setStatusPill('connected', 'Connected'); document.getElementById('qr-overlay').classList.remove('visible'); }
+  updateRunButtons();
+});
+
+sse.addEventListener('log', e => {
+  const entry = JSON.parse(e.data);
+  appendLog(entry);
+  if (entry.type === 'success' && entry.contact) { sentCount++;  updateStats(); }
+  if (entry.type === 'error'   && entry.phone)   { failCount++; updateStats(); }
+});
+
+sse.addEventListener('done', e => {
+  const d = JSON.parse(e.data);
+  runActive = false;
+  updateRunButtons();
+  if (d.sent !== undefined) sentCount = d.sent;
+  if (d.failed !== undefined) failCount = d.failed;
+  updateStats();
+  document.getElementById('progress-bar').style.width = '100%';
+});
+
+// ── Append log entry ──────────────────────────────────────────────────────────
+function appendLog(entry) {
+  const container = document.getElementById('log-container');
+  const div = document.createElement('div');
+  div.className = 'log-entry';
+
+  const t = new Date(entry.time);
+  const timeStr = t.toLocaleTimeString('en-IN', { hour12: false });
+
+  const preview = entry.preview
+    ? `<span class="preview">"${entry.preview}"</span>`
+    : '';
+
+  div.innerHTML = `
+    <span class="log-time">${timeStr}</span>
+    <span class="log-type ${entry.type}">${entry.type}</span>
+    <span class="log-msg">${escHtml(entry.message)}${preview}</span>
+  `;
+  container.appendChild(div);
+
+  if (document.getElementById('autoscroll').checked) {
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // progress
+  if (totalCount > 0) {
+    const done = sentCount + failCount;
+    document.getElementById('progress-bar').style.width = `${(done / totalCount) * 100}%`;
+  }
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function updateStats() {
+  document.getElementById('stat-sent').textContent   = sentCount;
+  document.getElementById('stat-failed').textContent = failCount;
+  if (totalCount) document.getElementById('stat-total').textContent = totalCount;
+
+  const remaining = totalCount - sentCount - failCount;
+  if (remaining > 0 && templateDelay > 0) {
+    const etaMin = ((remaining * (templateDelay + 2.5)) / 60).toFixed(1);
+    document.getElementById('stat-eta').textContent = etaMin;
+  } else {
+    document.getElementById('stat-eta').textContent = '—';
+  }
+}
+
+// ── QR ────────────────────────────────────────────────────────────────────────
+function showQR(dataUrl) {
+  document.getElementById('qr-img').src = dataUrl;
+  document.getElementById('qr-overlay').classList.add('visible');
+}
+document.getElementById('qr-dismiss').onclick = () => {
+  document.getElementById('qr-overlay').classList.remove('visible');
+};
+
+// ── Status pill ───────────────────────────────────────────────────────────────
+function setStatusPill(cls, text) {
+  const pill = document.getElementById('wa-status-pill');
+  pill.className = `status-pill ${cls}`;
+  document.getElementById('wa-status-text').textContent = text;
+}
+
+function updateStatusUI() {
+  if (waReady) setStatusPill('connected', 'Connected');
+}
+
+// ── Run buttons ───────────────────────────────────────────────────────────────
+function updateRunButtons() {
+  const btnRun  = document.getElementById('btn-run');
+  const btnStop = document.getElementById('btn-stop');
+  btnRun.disabled = !waReady || runActive;
+  btnStop.style.display = runActive ? 'flex' : 'none';
+  btnRun.style.display  = runActive ? 'none' : 'flex';
+  if (runActive) { sentCount = 0; failCount = 0; updateStats(); }
+}
+
+// ── API calls ─────────────────────────────────────────────────────────────────
+async function connectWA() {
+  document.getElementById('btn-connect').textContent = 'Starting…';
+  setStatusPill('scanning', 'Starting…');
+  await fetch('/api/wa/init', { method: 'POST' });
+}
+
+async function saveTemplate() {
+  const body = {
+    hint:   document.getElementById('hint').value.trim(),
+    delay:  Number(document.getElementById('delay').value),
+    jitter: Number(document.getElementById('jitter').value),
+    limit:  Number(document.getElementById('limit').value)
+  };
+  templateDelay = body.delay;
+  const res = await fetch('/api/template', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (res.ok) {
+    const t = document.getElementById('saved-toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 1800);
+  }
+}
+
+async function previewContacts() {
+  const res  = await fetch('/api/contacts/preview');
+  const data = await res.json();
+  if (data.error) {
+    document.getElementById('contact-count').textContent  = '!';
+    document.getElementById('contact-sample').textContent = data.error;
+    return;
+  }
+  document.getElementById('contact-count').textContent = data.count;
+  if (data.sample && data.sample.length) {
+    const names = data.sample.map(c => c.name).join(', ');
+    document.getElementById('contact-sample').textContent = `e.g. ${names}…`;
+  }
+  totalCount = data.count;
+  updateStats();
+}
+
+async function startRun() {
+  sentCount = 0; failCount = 0; updateStats();
+  document.getElementById('progress-bar').style.width = '0%';
+  const res  = await fetch('/api/run/start', { method: 'POST' });
+  const data = await res.json();
+  if (!res.ok) { alert(data.error); return; }
+  templateDelay = data.template?.delay || 12;
+  runActive = true;
+  updateRunButtons();
+}
+
+async function stopRun() {
+  await fetch('/api/run/stop', { method: 'POST' });
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+(async () => {
+  // load template
+  const tres = await fetch('/api/template');
+  const t    = await tres.json();
+  document.getElementById('hint').value   = t.hint;
+  document.getElementById('delay').value  = t.delay;
+  document.getElementById('jitter').value = t.jitter;
+  document.getElementById('limit').value  = t.limit;
+  templateDelay = t.delay;
+
+  // load contacts
+  await previewContacts();
+})();
+</script>
+</body>
+</html>
